@@ -36,6 +36,10 @@ p{color:var(--mute);max-width:60ch}
 .app{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:26px 0;border-bottom:1px solid #ffffff22}
 .app img{width:110px;border-radius:26px;transition:transform .3s}.app:hover img{transform:rotate(-5deg) scale(1.08)}
 .app div{flex:1;min-width:220px}
+.media{flex:0 0 100%;display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.media>*{height:400px;aspect-ratio:9/16;width:auto;border-radius:18px;background:#07051c;scroll-snap-align:start;flex:none}
+.app .media img{width:auto;border-radius:18px;transform:none}
+.app ul{margin:10px 0 0 20px;color:var(--mute)}.app ul li{margin:2px 0}
 .state{color:var(--amber);font-weight:600}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:28px}
 .card{background:var(--panel);padding:26px;border-radius:20px;border-top:4px solid var(--c,var(--cyan))}
@@ -52,7 +56,7 @@ footer{text-align:center;padding:30px;color:var(--mute);background:#0d0a28}
 </header>
 <main>
 
-<section class="page" id="p-home">
+<section class="page on" id="p-home">
 <div class="two">
 <div>
 <h1>I turn ideas into apps people can hold.</h1>
@@ -130,22 +134,32 @@ footer{text-align:center;padding:30px;color:var(--mute);background:#0d0a28}
 <footer>© 2026 Mudassar Hussain, MH Lab Studio</footer>
 
 <script>
-// Edit app names, text and links here
+// Edit app names, features and links here. Put a Play Store link in "url" to show the button.
 const apps=[
-["scanzy","Scanzy: QR & Barcode","Scan QR codes and barcodes quickly.","#22d3ee","https://play.google.com/store/apps/details?id=com.mhlabstudio.scanflow"],
-["nova","Nova Flashlight","Flashlight with SOS, strobe, flash on call and find-my-phone tools.","#ffb52e","https://play.google.com/store/apps/details?id=com.mhlabstudio.novaflashlight"],
-[["arrow","Arrow Flick","A colourful arrow puzzle game.","#b6ff4d","
-https://play.google.com/store/apps/details?id=com.mudassardk.arrowflick"],],
-["pigeon","Kabootar Shot","A pigeon puzzle game in a sunset city.","#ff8f6b","","Coming later"],
-["jigzy","Jigzy Puzzle","Piece pictures together and relax.","#a78bfa","","Coming later"]];
+{id:"scanzy",name:"Scanzy: QR & Barcode Scanner",text:"Scan and create QR codes, with a safety check for links.",color:"#22d3ee",shots:3,
+url:"https://play.google.com/store/apps/details?id=com.mhlabstudio.scanflow",
+list:["Safe Scan Shield warns you about scam links before they open","AI Insights explains what a code contains","Design QR codes with templates, colours, frames and logos","One-tap actions: open, copy, share and save"]},
+{id:"nova",name:"Nova Flashlight: Find My Phone",text:"A flashlight with safety and convenience tools.",color:"#ffb52e",shots:2,
+url:"https://play.google.com/store/apps/details?id=com.mhlabstudio.novaflashlight",
+list:["SOS and strobe modes","Flash on incoming calls and notifications","Shake to turn the light on","Find your phone by clap or whistle, plus an anti-theft alarm"]},
+{id:"arrow",name:"Arrow Flick: Arrow Puzzle",text:"Clear the arrows and free the trapped animals.",color:"#b6ff4d",shots:2,
+url:"",state:"Coming soon",
+list:["200+ levels","100 art puzzles","Daily puzzle","Hints and undo to help when you are stuck"]},
+{id:"pigeon",name:"Kabootar Sort",text:"A relaxing bird sorting puzzle.",color:"#ff8f6b",shots:2,
+url:"",state:"Coming later",
+list:["Sort the birds by colour","Undo, restart and hints","Add an extra perch on hard levels"]},
+{id:"jigzy",name:"Jigzy Puzzle",text:"Piece beautiful pictures together and relax.",color:"#a78bfa",shots:2,
+url:"",state:"Coming later",
+list:["Colourful picture puzzles","Turn your own photos into puzzles","Use the gallery or the camera"]}];
 const $=s=>document.querySelector(s);
-$('#list').innerHTML=apps.map(([i,n,d,c,u,s])=>`<article class="app"><img src="assets/${i}.jpg" alt="${n} icon"><div><h3>${n}</h3><p>${d}</p></div>${u?`<a class="btn" style="background:${c};margin:0" href="${u}">Get on Google Play</a>`:`<span class="state">${s}</span>`}</article>`).join('');
+$('#list').innerHTML=apps.map(a=>`<article class="app"><img src="assets/${a.id}.jpg" alt="${a.name} icon"><div><h3>${a.name}</h3><p>${a.text}</p><ul>${a.list.map(x=>`<li>${x}</li>`).join('')}</ul></div>${a.url?`<a class="btn" style="background:${a.color};margin:0" href="${a.url}">Get on Google Play</a>`:`<span class="state">${a.state}</span>`}<div class="media"><video src="assets/${a.id}.mp4" poster="assets/${a.id}-1.jpg" controls playsinline preload="none" aria-label="${a.name} promo video"></video>${Array.from({length:a.shots},(_,i)=>`<img src="assets/${a.id}-${i+1}.jpg" alt="${a.name} screenshot ${i+1}" loading="lazy">`).join('')}</div></article>`).join('');
+document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 const phone=$('.phone');
-phone.innerHTML=apps.map(([i,n])=>`<figure><img src="assets/${i}.jpg" alt=""><h3>${n}</h3></figure>`).join('');
+phone.innerHTML=apps.map(a=>`<figure><img src="assets/${a.id}.jpg" alt=""><h3>${a.name}</h3></figure>`).join('');
 let k=0;
-function slide(){[...phone.children].forEach((f,j)=>f.classList.toggle('on',j==k));phone.style.setProperty('--glow',apps[k][3]+'66');k=(k+1)%apps.length}
+function slide(){[...phone.children].forEach((f,j)=>f.classList.toggle('on',j==k));phone.style.setProperty('--glow',apps[k].color+'66');k=(k+1)%apps.length}
 slide();setInterval(slide,2600);
-function route(){const h=location.hash.slice(1);const id=['about','apps','services','contact'].includes(h)?h:'home';
+function route(){document.querySelectorAll('video').forEach(v=>v.pause());const h=location.hash.slice(1);const id=['about','apps','services','contact'].includes(h)?h:'home';
 document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id=='p-'+id));
 document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 scrollTo(0,0)}
@@ -153,4 +167,3 @@ addEventListener('hashchange',route);route();
 </script>
 </body>
 </html>
-
